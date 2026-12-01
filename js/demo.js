@@ -1,12 +1,14 @@
 // Sample data — a made-up month of business laid over the app so every
-// screen has something to show: an owner book with reasons to call, a lot
-// with new, certified used and the network's units, this month's programs,
-// customers in play with texts, calls, outcomes, appointments, sales, a
-// delivery in prep, the Marketplace posts and the leads they drew, lists,
-// spifs, and a follow-up plan running. Every record is tagged demo:true and
-// every name, number and figure is invented. One tap removes all of it —
-// including anything the plans created for a sample customer — without
-// touching a real record. Settings → Your data → Load sample data.
+// screen has something to show, around the real owner book: a lot with
+// new, certified used and the network's units, this month's programs,
+// invented customers in play with texts, calls, outcomes, appointments,
+// sales, a delivery in prep, the Marketplace posts and the leads they
+// drew, lists, spifs, and a follow-up plan running. The owner book itself
+// is never touched — no sample owner is added to it; Deal Radar, Timing
+// and the lease pipeline keep reading the real one. Every record is tagged
+// demo:true and every name, number and figure is invented. One tap removes
+// all of it — including anything the plans created for a sample customer —
+// without touching a real record. Settings → Your data → Load sample data.
 
 import * as store from "./store.js";
 import { startCadence } from "./cadence.js";
@@ -90,44 +92,10 @@ function loadSampleData_() {
   S({ model: "Pathfinder", year: 2026, financeApr: 3.9, financeTerm: 84, cash: 3000 });
   S({ model: "Frontier", year: 2026, financeApr: 2.9, financeTerm: 72, cash: 1500 });
 
-  // ---- The owner book: delivered customers with a payment, a payoff, a value,
-  // a rate, and the dates — the reasons to call come out of these.
-  const consent = (days) => ({ consent: { basis: "express", at: dayOf(ago(days)), note: "credit application" } });
-  const owners = [
-    ["Avery MacDonald", "2021 Nissan Rogue SV", 468, 11200, 19800, 5.9, { leaseEnd: dayOf(now + 34 * DAY), purchaseDate: dayOf(ago(1060)), lastService: dayOf(ago(150)) }],
-    ["Blake LeBlanc", "2020 Nissan Murano SL", 612, 14900, 21500, 9.9, { purchaseDate: dayOf(ago(1500)) }],
-    ["Carmen Boudreau", "2019 Nissan Sentra SV", 318, 4100, 11900, 6.5, { purchaseDate: dayOf(ago(1900)), lastService: dayOf(ago(200)) }],
-    ["Dana Muise", "2019 Nissan Rogue SV", 455, 9800, 18200, 7.9, { purchaseDate: dayOf(ago(1700)), email: "dana.muise@example.com" }],
-    ["Evan Comeau", "2022 Nissan Kicks SR", 389, 15800, 20900, 4.9, { purchaseDate: dayOf(ago(900)), lastService: dayOf(ago(168)) }],
-    ["Farah Haddad", "2021 Nissan Pathfinder SL", 798, 24100, 33500, 6.9, { leaseEnd: dayOf(now + 58 * DAY), purchaseDate: dayOf(ago(1040)) }],
-    ["Gavin Thibodeau", "2020 Nissan Frontier SV", 655, 17200, 26400, 7.5, { purchaseDate: dayOf(ago(1300)), lastService: dayOf(ago(200)) }],
-    ["Hana Saulnier", "2021 Nissan Altima SV", 510, 13100, 17800, 10.9, { purchaseDate: dayOf(ago(1200)) }],
-    ["Isaac Doucet", "2019 Nissan Qashqai SL", 402, 5200, 14600, 6.0, { leaseEnd: dayOf(now + 21 * DAY), purchaseDate: dayOf(ago(1420)) }],
-    ["Jade Arsenault", "2022 Nissan Rogue Platinum", 742, 27300, 34900, 5.5, { purchaseDate: dayOf(ago(800)), dob: birthdaySoon(4) }],
-    ["Kai Landry", "2020 Nissan Kicks SV", 345, 6900, 13800, 8.9, { purchaseDate: dayOf(ago(1400)) }],
-    ["Leah Melanson", "2021 Nissan Sentra SR", 377, 9600, 15200, 6.2, { purchaseDate: dayOf(ago(1100)), lastService: dayOf(ago(185)) }],
-    ["Mason Gallant", "2018 Nissan Rogue SL", 429, 0, 12900, 0, { purchaseDate: dayOf(ago(2300)) }],
-    ["Nora Richard", "2021 Nissan Murano Platinum", 815, 25900, 32100, 7.2, { leaseEnd: dayOf(now + 75 * DAY), purchaseDate: dayOf(ago(1020)) }],
-    ["Owen Cormier", "2020 Nissan Titan SV", 889, 28400, 36800, 8.4, { purchaseDate: dayOf(ago(1350)) }],
-    ["Paige Surette", "2019 Nissan Kicks S", 299, 3800, 11200, 6.9, { purchaseDate: dayOf(ago(2000)) }],
-    ["Quinn Deveau", "2022 Nissan Frontier PRO-4X", 931, 33200, 41500, 5.2, { purchaseDate: dayOf(ago(700)) }],
-    ["Riley Aucoin", "2021 Nissan Rogue S", 441, 12800, 18900, 7.9, { leaseEnd: dayOf(now + 40 * DAY), purchaseDate: dayOf(ago(1050)) }],
-    ["Sofia Pothier", "2020 Nissan Altima SR", 498, 10700, 16400, 9.4, { purchaseDate: dayOf(ago(1450)) }],
-    ["Theo Chiasson", "2019 Nissan Pathfinder SV", 690, 8900, 19700, 6.4, { purchaseDate: dayOf(ago(1950)) }],
-    ["Uma Belliveau", "2022 Nissan Sentra SV", 352, 14200, 18100, 4.9, { purchaseDate: dayOf(ago(650)) }],
-    ["Victor Gaudet", "2021 Nissan Kicks SR", 398, 11900, 17300, 7.0, { leaseEnd: dayOf(now + 27 * DAY), purchaseDate: dayOf(ago(1010)) }],
-  ];
-  const own = {};
-  owners.forEach(([name, vehicle, pay, payoff, value, apr, extra], i) => {
-    const l = store.create("leads", {
-      name, phone: "9025" + String(550100 + i * 37), vehicleInterest: vehicle, stage: "delivered", source: "Import",
-      currentPayment: pay, payoff, currentValue: value, currentApr: apr, importedAt: iso(ago(400)),
-      ...consent(1000), ...extra, ...D, ...stamp(ago(400)),
-    });
-    own[name.split(" ")[0].toLowerCase()] = l;
-  });
-
-  // ---- Customers in play this month.
+  // ---- Customers in play this month — ups, enquiries and this month's
+  // buyers, none of them owners from the book. (The book itself stays
+  // exactly as imported; Deal Radar, Timing and the lease pipeline read it.)
+  const consent = (days) => ({ consent: { basis: "express", at: dayOf(ago(days)), note: "enquiry form" } });
   const L = (o, days = 6) => store.create("leads", { ...consent(days), ...D, ...stamp(ago(days)), ...o });
   const priya = L({ name: "Priya Sharma", phone: "9025559101", vehicleInterest: "Used Pathfinder", stage: "appointment", source: "Walk-in", loggedAt: iso(ago(5)), lastContacted: iso(ago(1)), shopping: "used", notes: "Two kids in car seats, wants the third row. Trading a 2016 CR-V." });
   const marcus = L({ name: "Marcus Bennett", phone: "9025559102", vehicleInterest: "2026 Rogue SV", stage: "negotiating", source: "Internet", loggedAt: iso(ago(9)), followUp: dayOf(now), lastContacted: iso(ago(3)), shopping: "new" }, 9);
@@ -139,14 +107,23 @@ function loadSampleData_() {
   const chloe = L({ name: "Chloe Gagnon", phone: "9025559108", vehicleInterest: "2022 Nissan Rogue SV", stage: "working", source: "Facebook Marketplace", loggedAt: iso(ago(16)), lastContacted: iso(ago(9)) }, 16);
   const omar = L({ name: "Omar Haddad", phone: "9025559109", vehicleInterest: "2022 Frontier SV", stage: "appointment", source: "Facebook Marketplace", loggedAt: iso(ago(4)), lastContacted: iso(ago(1)) }, 4);
   const noah = L({ name: "Noah Pelletier", phone: "9025559110", vehicleInterest: "2026 Rogue SV", stage: "new", source: "Dealer Site", loggedAt: iso(now - 40 * 60000), lastContacted: iso(now - 40 * 60000), notes: "Wants the moonroof, Gun Metallic, has a 2019 Escape to trade." }, 0);
+  const dana = L({ name: "Dana Muise", phone: "9025559111", email: "dana.muise@example.com", vehicleInterest: "2026 Rogue SV", stage: "appointment", source: "Internet", loggedAt: iso(ago(6)), lastContacted: iso(ago(2)), shopping: "new", notes: "Husband wants to see the Platinum too." }, 6);
+  const farah = L({ name: "Farah Haddad", phone: "9025559112", vehicleInterest: "2026 Pathfinder SL", stage: "appointment", source: "Phone", loggedAt: iso(ago(3)), lastContacted: iso(ago(1)), shopping: "new", notes: "Lease coming off elsewhere in two months; wants lease options." }, 3);
+  const carmen = L({ name: "Carmen Boudreau", phone: "9025559113", vehicleInterest: "2026 Sentra SV", stage: "working", source: "Phone", loggedAt: iso(ago(18)), lastContacted: iso(ago(15)), prospectSnoozedUntil: dayOf(now + 120 * DAY), lastConversationOutcome: "not_now" }, 18);
+  const gavin = L({ name: "Gavin Thibodeau", phone: "9025559114", vehicleInterest: "2026 Frontier PRO-4X", stage: "working", source: "Walk-in", loggedAt: iso(ago(17)), lastContacted: iso(ago(14)), lastConversationOutcome: "interested" }, 17);
+  const hana = L({ name: "Hana Saulnier", phone: "9025559115", vehicleInterest: "Altima", stage: "new", source: "Internet", loggedAt: iso(ago(13)), lastContacted: iso(ago(9)) }, 13);
+  const kai = L({ name: "Kai Landry", phone: "9025559116", vehicleInterest: "2026 Kicks SR", stage: "delivered", source: "Walk-in", loggedAt: iso(ago(40)), lastContacted: iso(ago(12)), shopping: "new", dob: birthdaySoon(4) }, 40);
+  const sofia = L({ name: "Sofia Pothier", phone: "9025559117", vehicleInterest: "Used Altima", stage: "lost", source: "Internet", loggedAt: iso(ago(12)), lastContacted: iso(ago(10)), badNumber: true }, 12);
+  const theo = L({ name: "Theo Chiasson", phone: "9025559118", vehicleInterest: "2023 Pathfinder SL", stage: "working", source: "Referral", loggedAt: iso(ago(10)), lastContacted: iso(ago(8)), followUp: dayOf(now + 7 * DAY), lastConversationOutcome: "callback", shopping: "used" }, 10);
+  const leah = L({ name: "Leah Melanson", phone: "9025559119", vehicleInterest: "2026 Sentra SR", stage: "working", source: "Walk-in", loggedAt: iso(ago(8)), lastContacted: iso(ago(5)), prospectSnoozedUntil: dayOf(now + 150 * DAY), lastConversationOutcome: "not_now" }, 8);
 
   // ---- Texts: a few threads, one reply waiting.
   const T = (lead, dir, body, ms, extra = {}) => store.create("texts", { leadId: lead.id, dir, body, phone: lead.phone, at: iso(ms), read: dir === "out" || !!extra.read, ...(dir === "out" ? { status: "sent" } : {}), ...D, ...stamp(ms), ...extra });
   T(ken, "out", "Hi Ken, it's your salesperson at the store. The Kicks SR you asked about is in — want to come see it this week?", now - 3 * HOUR);
   T(ken, "in", "Thursday after work could work. What time are you there till?", now - 25 * 60000);
-  T(own.dana, "out", "Hi Dana, the Rogue SV you liked is in — want to see it?", ago(2) + 10 * HOUR);
-  T(own.dana, "in", "Yes! Saturday morning?", ago(2) + 12 * HOUR, { read: true });
-  T(own.dana, "out", "Saturday at 10 works, see you then.", ago(2) + 12.2 * HOUR);
+  T(dana, "out", "Hi Dana, the Rogue SV you liked is in — want to see it?", ago(2) + 10 * HOUR);
+  T(dana, "in", "Yes! Saturday morning?", ago(2) + 12 * HOUR, { read: true });
+  T(dana, "out", "Saturday at 10 works, see you then.", ago(2) + 12.2 * HOUR);
   T(luis, "out", "Thanks again, Luis — enjoy the Sentra. If anything at all comes up, text me right here.", ago(1) + 9 * HOUR);
   T(priya, "out", "Hi Priya, looking forward to 3:00 today — the Pathfinder is washed and out front.", now - 5 * HOUR);
   T(priya, "in", "Perfect, see you then", now - 4.5 * HOUR, { read: true });
@@ -154,34 +131,35 @@ function loadSampleData_() {
   // ---- Emails: one in, one out.
   const E = (lead, direction, subject, body, ms) => store.create("emails", { leadId: lead.id, direction, subject, body, via: direction === "out" ? "app" : "gmail", ...D, ...stamp(ms) });
   E(mei, "out", "Your Rogue SL — delivery Thursday", "Hi Mei,\n\nEverything is set for Thursday at 4. Bring your licence and the insurance binder; the mats and the cargo cover are in.\n\nSee you then.", ago(3) + 9 * HOUR);
-  E(own.dana, "in", "Re: the Rogue", "Saturday works, can you hold the white one? My husband wants to see the Platinum too.", ago(2) + 14 * HOUR);
+  E(dana, "in", "Re: the Rogue", "Saturday works, can you hold the white one? My husband wants to see the Platinum too.", ago(2) + 14 * HOUR);
 
   // ---- Calls over the last three weeks, at the hours people pick up — and
   // one placed fifty minutes ago with no outcome yet.
   const Cl = (lead, ms, outcome, extra = {}) => store.create("calls", { leadId: lead.id, dir: "out", via: "call", at: iso(ms), outcome, notes: "", logged: outcome === "reached", ...D, ...stamp(ms), ...extra });
-  Cl(own.carmen, at(ago(18), 10, 10), "voicemail"); Cl(own.carmen, at(ago(15), 16, 40), "reached", { conversationOutcome: "not_now", notes: "Spring, after tax season" });
-  Cl(own.gavin, at(ago(17), 11, 5), "no_answer"); Cl(own.gavin, at(ago(14), 17, 20), "reached", { conversationOutcome: "interested", notes: "Wants to see the PRO-4X" });
-  Cl(own.hana, at(ago(13), 9, 45), "voicemail"); Cl(own.hana, at(ago(9), 12, 30), "no_answer");
-  Cl(own.kai, at(ago(12), 15, 15), "reached", { conversationOutcome: "appointment" });
-  Cl(own.sofia, at(ago(10), 10, 50), "wrong_number");
-  Cl(own.theo, at(ago(8), 18, 5), "reached", { conversationOutcome: "callback", notes: "Call back after the 15th" });
+  Cl(carmen, at(ago(18), 10, 10), "voicemail"); Cl(carmen, at(ago(15), 16, 40), "reached", { conversationOutcome: "not_now", notes: "Spring, after tax season" });
+  Cl(gavin, at(ago(17), 11, 5), "no_answer"); Cl(gavin, at(ago(14), 17, 20), "reached", { conversationOutcome: "interested", notes: "Wants to see the PRO-4X" });
+  Cl(hana, at(ago(13), 9, 45), "voicemail"); Cl(hana, at(ago(9), 12, 30), "no_answer");
+  Cl(kai, at(ago(42), 15, 15), "reached", { conversationOutcome: "appointment" });
+  Cl(sofia, at(ago(10), 10, 50), "wrong_number");
+  Cl(theo, at(ago(8), 18, 5), "reached", { conversationOutcome: "callback", notes: "Call back after the 15th" });
   Cl(marcus, at(ago(7), 11, 20), "reached", { conversationOutcome: "interested", notes: "Needs the payment under $500" });
   Cl(marcus, at(ago(3), 16, 10), "reached", { conversationOutcome: "appointment" });
   Cl(chloe, at(ago(9), 13, 35), "voicemail");
-  Cl(own.leah, at(ago(5), 10, 25), "reached", { conversationOutcome: "not_now" });
+  Cl(leah, at(ago(5), 10, 25), "reached", { conversationOutcome: "not_now" });
   Cl(ken, now - 50 * 60000, "", { logged: false }); // back from the call, no outcome yet
 
   // ---- Appointments: today, tomorrow, and the month so far with outcomes.
   const A = (lead, when, o, ms = ago(2)) => store.create("appointments", { leadId: lead.id, customerName: lead.name, when, status: "scheduled", ...D, ...stamp(ms), ...o });
   A(priya, localAt(now, 15), { type: "testdrive", title: "Test drive", vehicle: "2023 Nissan Pathfinder SL", confirmed: true });
   A(marcus, localAt(now, 17, 30), { type: "appointment", title: "Numbers on the Rogue", vehicle: "2026 Nissan Rogue SV", confirmed: false });
-  A(own.farah, localAt(now + DAY, 10, 30), { type: "appointment", title: "Lease options", vehicle: "2026 Nissan Pathfinder SL", confirmed: true });
+  A(farah, localAt(now + DAY, 10, 30), { type: "appointment", title: "Lease options", vehicle: "2026 Nissan Pathfinder SL", confirmed: true });
+  A(dana, localAt(now + 4 * DAY, 10), { type: "testdrive", title: "Test drive", vehicle: "2026 Nissan Rogue SV", confirmed: true });
   A(omar, localAt(now + 2 * DAY, 13), { type: "testdrive", title: "Test drive", vehicle: "2022 Nissan Frontier SV", confirmed: false });
   A(luis, localAt(ago(12), 10), { type: "appointment", title: "Appointment", outcome: "showed" }, ago(14));
   A(mei, localAt(ago(10), 11), { type: "testdrive", title: "Test drive", outcome: "showed" }, ago(13));
   A(ravi, localAt(ago(20), 14), { type: "testdrive", title: "Test drive", outcome: "showed" }, ago(22));
   A(tanya, localAt(ago(8), 13), { type: "testdrive", title: "Test drive", outcome: "no_show" }, ago(10));
-  A(own.kai, localAt(ago(6), 15), { type: "appointment", title: "Appointment", outcome: "showed" }, ago(12));
+  A(kai, localAt(ago(38), 15), { type: "appointment", title: "Appointment", outcome: "showed" }, ago(42));
   A(chloe, localAt(ago(5), 17), { type: "appointment", title: "Appointment", outcome: "no_show" }, ago(9));
 
   // ---- Sales: this month and last.
@@ -189,7 +167,7 @@ function loadSampleData_() {
   Sl(luis, { vehicle: "2026 Sentra SV", frontGross: 1450, backGross: 900, commission: 640, newUsed: "new" }, ago(2));
   Sl(mei, { vehicle: "2025 Rogue SL", frontGross: 2100, backGross: 1300, commission: 910, newUsed: "new" }, ago(4));
   Sl(ravi, { vehicle: "2023 Rogue SL", frontGross: 1900, backGross: 700, commission: 780, newUsed: "used" }, ago(6));
-  Sl(own.kai, { vehicle: "2026 Kicks SR", frontGross: 1200, backGross: 1100, commission: 590, newUsed: "new" }, ago(36));
+  Sl(kai, { vehicle: "2026 Kicks SR", frontGross: 1200, backGross: 1100, commission: 590, newUsed: "new" }, ago(36));
   Sl(null, { customerName: "Grace Lam", vehicle: "2026 Rogue SV", frontGross: 1750, backGross: 950, commission: 700, newUsed: "new" }, ago(41));
 
   // ---- A delivery in prep for Thursday, half the list done.
@@ -212,14 +190,14 @@ function loadSampleData_() {
   // The log of the month's acts, dated when they happened, so Advanced
   // statistics and the week's read have something to read.
   const ev = (kind, lead, ms, meta = null) => store.create("events", { kind, leadId: lead ? lead.id : null, name: lead ? lead.name : "", by: "rep", prompt: "", at: iso(ms), ...(meta ? { meta } : {}), ...D, ...stamp(ms) });
-  [priya, marcus, ken, tanya, luis, mei, ravi, chloe, omar, noah].forEach((l) => ev("logged", l, new Date(l.loggedAt).getTime(), { source: l.source, stage: l.stage }));
-  ev("appt_set", luis, ago(14)); ev("appt_set", mei, ago(13)); ev("appt_set", ravi, ago(22)); ev("appt_set", tanya, ago(10)); ev("appt_set", own.kai, ago(12)); ev("appt_set", chloe, ago(9)); ev("appt_set", priya, ago(2)); ev("appt_set", marcus, ago(3)); ev("appt_set", own.farah, ago(1)); ev("appt_set", omar, ago(1));
+  [priya, marcus, ken, tanya, luis, mei, ravi, chloe, omar, noah, dana, farah, carmen, gavin, hana, kai, sofia, theo, leah].forEach((l) => ev("logged", l, new Date(l.loggedAt).getTime(), { source: l.source, stage: l.stage }));
+  ev("appt_set", luis, ago(14)); ev("appt_set", mei, ago(13)); ev("appt_set", ravi, ago(22)); ev("appt_set", tanya, ago(10)); ev("appt_set", kai, ago(42)); ev("appt_set", chloe, ago(9)); ev("appt_set", priya, ago(2)); ev("appt_set", marcus, ago(3)); ev("appt_set", farah, ago(1)); ev("appt_set", dana, ago(2)); ev("appt_set", omar, ago(1));
   ev("sold", luis, ago(2), { newUsed: "new" }); ev("sold", mei, ago(4), { newUsed: "new" }); ev("sold", ravi, ago(6), { newUsed: "used" });
   ev("text_out", ken, now - 3 * HOUR); ev("text_in", ken, now - 25 * 60000); ev("text_out", priya, now - 5 * HOUR); ev("text_in", priya, now - 4.5 * HOUR);
 
   // ---- Lists and spifs.
-  const cb = createList("Callback list"); if (cb) { store.update("lists", cb.id, { demo: true }); addToList(cb.id, [own.theo.id, own.gavin.id, own.carmen.id]); }
-  const ev2 = createList("Spring event"); if (ev2) { store.update("lists", ev2.id, { demo: true }); addToList(ev2.id, [own.jade.id, own.nora.id, own.quinn.id, own.owen.id]); }
+  const cb = createList("Callback list"); if (cb) { store.update("lists", cb.id, { demo: true }); addToList(cb.id, [theo.id, gavin.id, carmen.id]); }
+  const ev2 = createList("Spring event"); if (ev2) { store.update("lists", ev2.id, { demo: true }); addToList(ev2.id, [chloe.id, tanya.id, omar.id, leah.id]); }
   const month = new Date().toISOString().slice(0, 7);
   store.create("spifs", { title: "Rogue SV — $150 a unit", amount: 150, match: "Rogue SV", target: 4, expiry: dayOf(now + 20 * DAY), notes: "", month, ...D, ...stamp(ago(5)) });
   store.create("spifs", { title: "Any certified used — $100", amount: 100, match: "Used", target: 3, expiry: dayOf(now + 20 * DAY), notes: "", month, ...D, ...stamp(ago(5)) });
