@@ -223,7 +223,7 @@ export function renderSettings(view) {
       toast("Sample data removed");
     } else {
       loadSampleData();
-      toast("Sample data loaded — check the Deal Radar", "success");
+      toast("Sample data loaded — a made-up month on every screen. Remove it here when you're done.", "success");
     }
     location.hash = "/";
   });
